@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="background-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tame Parts" />
+  <link id="dynamic-manifest" rel="manifest" />
+  <title>Tame Spare Parts | ታሜ ስፔር ፓርት</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --primary: #3b82f6;
+      --accent: #f43f5e;
+      --success: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at top right, #31102f, #0f172a 55%, #090d16 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #lock-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+    }
+
+    .glass-card {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(30, 41, 59, 0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 28px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #f43f5e, #ec4899, #3b82f6);
+      box-shadow: 0 0 25px rgba(244, 63, 94, 0.45);
+    }
+
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #1e293b;
+      display: block;
+    }
+
+    .avatar-cam-btn {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      border: 2px solid #0f172a;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .lock-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .lock-sub {
+      font-size: 0.82rem;
+      color: #fda4af;
+      margin-top: 3px;
+      margin-bottom: 16px;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .pin-dot.filled {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.7);
+      transform: scale(1.12);
+    }
+
+    .pin-dot.error {
+      background: #ef4444;
+      border-color: #ef4444;
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .key-btn {
+      height: 54px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.06);
+      color: white;
+      font-size: 1.3rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .key-btn:active {
+      background: rgba(244, 63, 94, 0.35);
+      transform: scale(0.95);
+    }
+
+    .key-btn.action-key {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    #app-shell {
+      padding-bottom: 84px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--accent);
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .brand span {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .ai-pill-btn {
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-page {
+      display: none;
+      padding: 16px;
+    }
+
+    .tab-page.active {
+      display: block;
+    }
+
+    .welcome-banner {
+      background: linear-gradient(135deg, #1e293b, #172554);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .welcome-banner h2 {
+      font-size: 1.15rem;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .home-ai-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .home-ai-bar input {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: white;
+      font-size: 0.88rem;
+    }
+
+    .home-ai-bar button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .stat-card .label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-card .val {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 14px 0 10px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .qa-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      color: white;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .qa-btn.cloud-highlight {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(59, 130, 246, 0.18));
+      border-color: rgba(16, 185, 129, 0.45);
+      grid-column: span 2;
+    }
+
+    .qa-icon {
+      font-size: 1.35rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: white;
+      font-size: 0.92rem;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: #ef4444; color: white; }
+    .btn-secondary { background: var(--surface-2); color: white; }
+
+    .photo-upload-box {
+      border: 1.5px dashed rgba(255, 255, 255, 0.25);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    .photo-upload-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    #preview-img {
+      max-width: 100%;
+      max-height: 160px;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .search-filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .view-toggle {
+      display: flex;
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .view-toggle button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .view-toggle button.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .item-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #0f172a;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-top: 5px;
+    }
+
+    .badge-ok { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .badge-low { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .badge-out { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .item-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .grid-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .grid-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      background: #0f172a;
+      cursor: pointer;
+    }
+
+    .grid-card-body {
+      padding: 10px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 2px 8px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 1.25rem;
+    }
+
+    .nav-btn.active {
+      color: #60a5fa;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 22px;
+      padding: 18px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .close-x {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .ai-chat-box {
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 150px;
+      max-height: 280px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .ai-msg {
+      margin-bottom: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+    }
+
+    .ai-msg.user {
+      background: rgba(59, 130, 246, 0.25);
+      margin-left: 20px;
+    }
+
+    .ai-msg.bot {
+      background: rgba(255, 255, 255, 0.07);
+      margin-right: 12px;
+    }
+
+    .floating-ai {
+      position: fixed;
+      right: 14px;
+      bottom: 82px;
+      z-index: 90;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.45);
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10000;
+      background: #10b981;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="lock-screen">
+    <div class="glass-card">
+      <div class="avatar-ring">
+        <img id="lock-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231e293b'/%3E%3Ctext x='50' y='58' font-size='42' text-anchor='middle' fill='%23f43f5e'%3E%E2%9D%A4%3C/text%3E%3C/svg%3E" alt="Profile" />
+        <label class="avatar-cam-btn" title="ፎቶ ቀይር">
+          📷
+          <input type="file" accept="image/*" style="display:none" onchange="updateProfilePhoto(event)" />
+        </label>
+      </div>
+      <div class="lock-title">Tame Spare Parts</div>
+      <div class="lock-sub">ባለ 6-አሃዝ PIN ያስገቡ (መነሻ: 123456)</div>
+
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+
+      <div class="keypad">
+        <button class="key-btn" onclick="pressPin('1')">1</button>
+        <button class="key-btn" onclick="pressPin('2')">2</button>
+        <button class="key-btn" onclick="pressPin('3')">3</button>
+        <button class="key-btn" onclick="pressPin('4')">4</button>
+        <button class="key-btn" onclick="pressPin('5')">5</button>
+        <button class="key-btn" onclick="pressPin('6')">6</button>
+        <button class="key-btn" onclick="pressPin('7')">7</button>
+        <button class="key-btn" onclick="pressPin('8')">8</button>
+        <button class="key-btn" onclick="pressPin('9')">9</button>
+        <button class="key-btn action-key" onclick="clearPin()">አጥፋ</button>
+        <button class="key-btn" onclick="pressPin('0')">0</button>
+        <button class="key-btn action-key" onclick="backspacePin()">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <img id="header-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231e293b'/%3E%3Ctext x='50' y='58' font-size='42' text-anchor='middle' fill='%23f43f5e'%3E%E2%9D%A4%3C/text%3E%3C/svg%3E" alt="Logo" />
+        <div>
+          <h1>Tame Spare Parts</h1>
+          <span>Smart Auto Inventory</span>
+        </div>
+      </div>
+      <button class="ai-pill-btn" onclick="openAiModal()">✨ AI Search</button>
+    </header>
+
+    <section id="tab-home" class="tab-page active">
+      <div class="welcome-banner">
+        <h2>Welcome back, Tame! 👋</h2>
+        <p>Manage your spare parts, photos, sales & cloud backup in one place.</p>
+        <div class="home-ai-bar">
+          <input type="text" id="home-ai-input" placeholder="Ask AI: e.g. Vitz oil, low stock, profit..." onkeydown="if(event.key==='Enter') askFromHome()" />
+          <button onclick="askFromHome()">Ask</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Total Spare Parts</div>
+          <div class="val" id="stat-total-items">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Stock Value (ETB)</div>
+          <div class="val" id="stat-stock-val" style="color:#60a5fa;">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Profit (ETB)</div>
+          <div class="val" id="stat-profit" style="color:#34d399;">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Low Stock Alerts</div>
+          <div class="val" id="stat-low" style="color:#fbbf24;">0</div>
+        </div>
+      </div>
+
+      <div class="section-title">Quick Actions</div>
+      <div class="quick-actions">
+        <button class="qa-btn cloud-highlight" onclick="sendCloudBackup()">
+          <span class="qa-icon">📧</span>
+          <div>
+            <div>Send Backup to Gmail / Drive</div>
+            <div style="font-size:0.72rem; color:#94a3b8; font-weight:400;">One-tap share full stock & photos to your email or Drive</div>
+          </div>
+        </button>
+        <button class="qa-btn" onclick="switchTab('add')">
+          <span class="qa-icon">➕</span>
+          <span>Add New Part</span>
+        </button>
+        <button class="qa-btn" onclick="switchTab('stock', true)">
+          <span class="qa-icon">📷</span>
+          <span>Photo Gallery</span>
+        </button>
+        <button class="qa-btn" onclick="switchTab('sales')">
+          <span class="qa-icon">💵</span>
+          <span>Sales History</span>
+        </button>
+        <button class="qa-btn" onclick="lockAppNow()">
+          <span class="qa-icon">🔒</span>
+          <span>Lock App</span>
+        </button>
+      </div>
+
+      <div class="section-title">
+        <span>Low Stock Warnings</span>
+        <span style="font-size:0.75rem; color:var(--muted);" id="last-backup-label"></span>
+      </div>
+      <div id="home-low-list"></div>
+    </section>
+
+    <section id="tab-stock" class="tab-page">
+      <div class="search-filter-bar">
+        <input type="text" id="stock-search" class="form-control" placeholder="🔍 በስም፣ በመኪና ሞዴል ወይም በኮድ ፈልግ..." oninput="renderStock()" />
+        <div class="view-toggle">
+          <button id="btn-view-list" class="active" onclick="setStockView('list')">ዝርዝር</button>
+          <button id="btn-view-grid" onclick="setStockView('grid')">📷 ፎቶ</button>
+        </div>
+      </div>
+      <div id="stock-container"></div>
+    </section>
+
+    <section id="tab-add" class="tab-page">
+      <div class="card">
+        <h3 id="form-heading" style="margin-bottom:12px;">➕ አዲስ መለዋወጫ መዝግብ</h3>
+        <input type="hidden" id="edit-item-id" />
+
+        <div class="form-group">
+          <label>የእቃው ስም (Part Name) *</label>
+          <input type="text" id="part-name" class="form-control" placeholder="ምሳሌ: Oil Filter / የሞተር ዘይት 5W-30" />
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label>የመኪና ሞዴል (Car Model)</label>
+            <input type="text" id="part-car" class="form-control" placeholder="Vitz, Corolla, Dzire..." />
+          </div>
+          <div class="form-group">
+            <label>ምድብ (Category)</label>
+            <select id="part-cat" class="form-control">
+              <option value="Engine & Oil">Engine & Oil (ሞተር እና ዘይት)</option>
+              <option value="Filters">Filters (ፊልተሮች)</option>
+              <option value="Brakes">Brakes (ፍሬን)</option>
+              <option value="Suspension">Suspension (እግር/ሾክ)</option>
+              <option value="Electrical">Electrical (ኤሌክትሪክ)</option>
+              <option value="Body & Lights">Body & Lights (ቦዲ እና መብራት)</option>
+              <option value="Other">Other (ሌላ)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label>የተገዛበት ዋጋ (Buy Price) *</label>
+            <input type="number" id="part-buy" class="form-control" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label>መሸጫ ዋጋ (Sell Price) *</label>
+            <input type="number" id="part-sell" class="form-control" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label>ብዛት (Quantity) *</label>
+            <input type="number" id="part-qty" class="form-control" placeholder="1" />
+          </div>
+          <div class="form-group">
+            <label>ማስጠንቀቂያ ዝቅተኛ ብዛት</label>
+            <input type="number" id="part-min" class="form-control" value="2" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>የእቃው ፎቶ (ስሙ ባይታወቅም በፎቶ ለመለየት)</label>
+          <div class="photo-upload-box">
+            <div style="font-size:0.8rem; color:var(--muted);">በካሜራ አንሳ ወይም ከጋለሪ ምረጥ</div>
+            <div class="photo-upload-btns">
+              <label class="btn btn-secondary" style="padding:8px; font-size:0.8rem;">
+                📸 ካሜራ
+                <input type="file" accept="image/*" capture="environment" style="display:none" onchange="handlePartPhoto(event)" />
+              </label>
+              <label class="btn btn-secondary" style="padding:8px; font-size:0.8rem;">
+                🖼️ ጋለሪ
+                <input type="file" accept="image/*" style="display:none" onchange="handlePartPhoto(event)" />
+              </label>
+            </div>
+            <img id="preview-img" alt="Preview" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="savePart()">💾 እቃውን አስቀምጥ</button>
+        <button id="cancel-edit-btn" class="btn btn-secondary" style="margin-top:8px; display:none;" onclick="resetPartForm()">ሰርዝ (Cancel Edit)</button>
+      </div>
+    </section>
+
+    <section id="tab-sales" class="tab-page">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:0.8rem; color:var(--muted);">ጠቅላላ ሽያጭ (Total Revenue)</div>
+          <div style="font-size:1.25rem; font-weight:700;" id="sales-total-rev">0 ETB</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.8rem; color:var(--muted);">ጠቅላላ ትርፍ (Net Profit)</div>
+          <div style="font-size:1.25rem; font-weight:700; color:#34d399;" id="sales-total-profit">0 ETB</div>
+        </div>
+      </div>
+      <div id="sales-list"></div>
+    </section>
+
+    <section id="tab-lock" class="tab-page">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">☁️ Gmail / Google Drive Cloud Backup</h3>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
+          ሁሉንም እቃዎች፣ ዋጋዎች፣ ሽያጮች እና ፎቶዎች በአንድ ፋይል አዘጋጅተህ በቀጥታ ወደ <b>Gmail</b> ወይም <b>Google Drive</b> ላክ።
+        </p>
+        <button class="btn btn-success" onclick="sendCloudBackup()" style="margin-bottom:10px;">
+          📧 ወደ Gmail / Google Drive ላክ (One-Tap Share)
+        </button>
+        <div class="row-2">
+          <button class="btn btn-secondary" onclick="downloadLocalBackup()" style="font-size:0.82rem;">
+            ⬇️ ስልክ ላይ አውርድ (JSON)
+          </button>
+          <label class="btn btn-primary" style="font-size:0.82rem; cursor:pointer;">
+            ⬆️ Backup መልስ (Restore)
+            <input type="file" accept=".json,application/json" style="display:none" onchange="restoreBackup(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:10px;">🔐 የመተግበሪያ ጥበቃ (Security & PIN)</h3>
+        <button class="btn btn-danger" onclick="lockAppNow()" style="margin-bottom:14px;">
+          🔒 አፑን አሁኑኑ ቆልፍ (Lock Now)
+        </button>
+
+        <div class="form-group">
+          <label>አዲስ ባለ 6-አሃዝ PIN ቀይር</label>
+          <input type="password" inputmode="numeric" maxlength="6" id="new-pin-input" class="form-control" placeholder="6 ቁጥሮችን ያስገቡ..." />
+        </div>
+        <button class="btn btn-secondary" onclick="changePin()">🔑 PIN ቀይር</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:8px;">🖼️ የመግቢያ ገጽ ፎቶ ቀይር</h3>
+        <label class="btn btn-secondary" style="cursor:pointer;">
+          📷 ከጋለሪ አዲስ ፎቶ ምረጥ
+          <input type="file" accept="image/*" style="display:none" onchange="updateProfilePhoto(event)" />
+        </label>
+      </div>
+    </section>
+  </div>
+
+  <button class="floating-ai" onclick="openAiModal()">✨ AI Search</button>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+      <span class="nav-icon">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-btn" id="nav-stock" onclick="switchTab('stock')">
+      <span class="nav-icon">📦</span>
+      <span>ክምችት</span>
+    </button>
+    <button class="nav-btn" id="nav-add" onclick="switchTab('add')">
+      <span class="nav-icon">➕</span>
+      <span>አዲስ ጨምር</span>
+    </button>
+    <button class="nav-btn" id="nav-sales" onclick="switchTab('sales')">
+      <span class="nav-icon">💵</span>
+      <span>የተሸጡ</span>
+    </button>
+    <button class="nav-btn" id="nav-lock" onclick="switchTab('lock')">
+      <span class="nav-icon">🔐</span>
+      <span>ቁልፍ</span>
+    </button>
+  </nav>
+
+  <div id="sell-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>💵 ሽያጭ መዝግብ</h3>
+        <button class="close-x" onclick="closeModal('sell-modal')">✕</button>
+      </div>
+      <div id="sell-item-name" style="font-weight:700; margin-bottom:10px; color:#60a5fa;"></div>
+      <input type="hidden" id="sell-item-id" />
+      <div class="form-group">
+        <label>የተሸጠ ብዛት (Quantity)</label>
+        <input type="number" id="sell-qty" class="form-control" value="1" min="1" />
+      </div>
+      <div class="form-group">
+        <label>የተሸጠበት የአንዱ ዋጋ (ETB)</label>
+        <input type="number" id="sell-price" class="form-control" />
+      </div>
+      <button class="btn btn-success" onclick="confirmSale()">✅ ሽያጩን አረጋግጥ</button>
+    </div>
+  </div>
+
+  <div id="zoom-modal" class="modal-backdrop" onclick="closeModal('zoom-modal')">
+    <div class="modal-box" style="text-align:center;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="zoom-title">የእቃው ፎቶ</h3>
+        <button class="close-x" onclick="closeModal('zoom-modal')">✕</button>
+      </div>
+      <img id="zoom-img" style="width:100%; border-radius:14px; max-height:60vh; object-fit:contain;" />
+    </div>
+  </div>
+
+  <div id="ai-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>✨ Tame AI Assistant</h3>
+        <button class="close-x" onclick="closeModal('ai-modal')">✕</button>
+      </div>
+      <div class="ai-chat-box" id="ai-chat-box">
+        <div class="ai-msg bot">
+          ሰላም ታሜ! ስለ ሱቅህ ክምችት (ለምሳሌ፦ <i>"ያነሰ እቃ ምን አለ?"</i>፣ <i>"የዛሬ ትርፍ ስንት ነው?"</i>) ወይም ስለ መኪና መለዋወጫዎች (ለምሳሌ፦ <i>"ለ Vitz ምን ዘይት ይሆናል?"</i>) ጠይቀኝ።
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="ai-modal-input" class="form-control" placeholder="ጥያቄህን እዚህ ጻፍ..." onkeydown="if(event.key==='Enter') sendAiQuery()" />
+        <button class="btn btn-primary" style="width:auto; padding:0 16px;" onclick="sendAiQuery()">ላክ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'tame_spare_parts_v3';
+    let appData = {
+      pin: '123456',
+      profilePhoto: '',
+      lastBackup: '',
+      items: [],
+      sales: []
+    };
+
+    let currentPinInput = '';
+    let stockViewMode = 'list';
+    let tempPartPhoto = '';
+
+    const DEFAULT_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230f172a'/%3E%3Ctext x='50' y='56' font-size='34' text-anchor='middle' fill='%23475569'%3E%F0%9F%94%A7%3C/text%3E%3C/svg%3E";
+
+    function generateAppIconPng(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, 0, size, size);
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#3b82f6');
+      grad.addColorStop(1, '#f43f5e');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = Math.max(4, Math.round(size * 0.05));
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.38, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = `bold ${Math.round(size * 0.34)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('TP', size / 2, size / 2 + 2);
+      return canvas.toDataURL('image/png');
+    }
+
+    function setupPwaManifest() {
+      const linkEl = document.getElementById('dynamic-manifest');
+      if (!linkEl) return;
+      const icon192 = appData.profilePhoto || generateAppIconPng(192);
+      const icon512 = appData.profilePhoto || generateAppIconPng(512);
+
+      const manifestObj = {
+        name: 'Tame Spare Parts',
+        short_name: 'Tame Parts',
+        description: 'Smart Auto Spare Parts Inventory & Sales App',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#0b1120',
+        theme_color: '#0b1120',
+        icons: [
+          {
+            src: icon192,
+            sizes: '192x192',
+            type: appData.profilePhoto ? 'image/jpeg' : 'image/png',
+            purpose: 'any maskable'
+          },
+          {
+            src: icon512,
+            sizes: '512x512',
+            type: appData.profilePhoto ? 'image/jpeg' : 'image/png',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      if (linkEl.href && linkEl.href.startsWith('blob:')) {
+        URL.revokeObjectURL(linkEl.href);
+      }
+      linkEl.href = URL.createObjectURL(blob);
+    }
+
+    async function registerServiceWorkerSafe() {
+      if ('serviceWorker' in navigator && window.isSecureContext) {
+        try {
+          await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        } catch (err) {
+          // Safe fallback when running without an external sw.js file
+        }
+      }
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appData = { ...appData, ...parsed };
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      if (appData.profilePhoto) {
+        document.getElementById('lock-avatar').src = appData.profilePhoto;
+        document.getElementById('header-avatar').src = appData.profilePhoto;
+      }
+      setupPwaManifest();
+      registerServiceWorkerSafe();
+      refreshAll();
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      refreshAll();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function pressPin(digit) {
+      if (currentPinInput.length >= 6) return;
+      currentPinInput += digit;
+      updatePinDots();
+      if (currentPinInput.length === 6) {
+        if (currentPinInput === appData.pin) {
+          document.getElementById('lock-screen').classList.add('hidden');
+          currentPinInput = '';
+          updatePinDots();
+        } else {
+          const dots = document.querySelectorAll('.pin-dot');
+          dots.forEach(d => d.classList.add('error'));
+          setTimeout(() => {
+            currentPinInput = '';
+            updatePinDots();
+          }, 450);
+        }
+      }
+    }
+
+    function backspacePin() {
+      currentPinInput = currentPinInput.slice(0, -1);
+      updatePinDots();
+    }
+
+    function clearPin() {
+      currentPinInput = '';
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('.pin-dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.remove('error');
+        dot.classList.toggle('filled', idx < currentPinInput.length);
+      });
+    }
+
+    function lockAppNow() {
+      currentPinInput = '';
+      updatePinDots();
+      document.getElementById('lock-screen').classList.remove('hidden');
+    }
+
+    function changePin() {
+      const val = document.getElementById('new-pin-input').value.trim();
+      if (!/^\d{6}$/.test(val)) {
+        showToast('⚠️ እባክህ 6 አሃዝ ቁጥር ብቻ አስገባ!');
+        return;
+      }
+      appData.pin = val;
+      saveData();
+      document.getElementById('new-pin-input').value = '';
+      showToast('✅ PIN በተሳካ ሁኔታ ተቀይሯል!');
+    }
+
+    function compressImage(file, maxWidth, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let w = img.width;
+          let h = img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.72));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateProfilePhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImage(file, 320, (dataUrl) => {
+        appData.profilePhoto = dataUrl;
+        document.getElementById('lock-avatar').src = dataUrl;
+        document.getElementById('header-avatar').src = dataUrl;
+        setupPwaManifest();
+        saveData();
+        showToast('✅ የመግቢያ ፎቶ ተቀይሯል!');
+      });
+    }
+
+    function handlePartPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImage(file, 480, (dataUrl) => {
+        tempPartPhoto = dataUrl;
+        const prev = document.getElementById('preview-img');
+        prev.src = dataUrl;
+        prev.style.display = 'inline-block';
+      });
+    }
+
+    function switchTab(tabName, forceGrid = false) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.getElementById('nav-' + tabName).classList.add('active');
+
+      if (tabName === 'stock' && forceGrid) {
+        setStockView('grid');
+      }
+      refreshAll();
+    }
+
+    function savePart() {
+      const id = document.getElementById('edit-item-id').value;
+      const name = document.getElementById('part-name').value.trim();
+      const car = document.getElementById('part-car').value.trim();
+      const cat = document.getElementById('part-cat').value;
+      const buy = parseFloat(document.getElementById('part-buy').value) || 0;
+      const sell = parseFloat(document.getElementById('part-sell').value) || 0;
+      const qty = parseInt(document.getElementById('part-qty').value) || 0;
+      const min = parseInt(document.getElementById('part-min').value) || 2;
+
+      if (!name) {
+        showToast('⚠️ እባክህ የእቃውን ስም አስገባ!');
+        return;
+      }
+
+      if (id) {
+        const idx = appData.items.findIndex(x => x.id === id);
+        if (idx > -1) {
+          appData.items[idx] = {
+            ...appData.items[idx],
+            name, car, cat, buy, sell, qty, min,
+            photo: tempPartPhoto || appData.items[idx].photo
+          };
+          showToast('✅ እቃው ተስተካክሏል!');
+        }
+      } else {
+        appData.items.unshift({
+          id: 'item_' + Date.now(),
+          name, car, cat, buy, sell, qty, min,
+          photo: tempPartPhoto
+        });
+        showToast('✅ አዲስ እቃ ተመዝግቧል!');
+      }
+
+      resetPartForm();
+      saveData();
+      switchTab('stock');
+    }
+
+    function editPart(id) {
+      const item = appData.items.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('edit-item-id').value = item.id;
+      document.getElementById('part-name').value = item.name;
+      document.getElementById('part-car').value = item.car || '';
+      document.getElementById('part-cat').value = item.cat || 'Other';
+      document.getElementById('part-buy').value = item.buy;
+      document.getElementById('part-sell').value = item.sell;
+      document.getElementById('part-qty').value = item.qty;
+      document.getElementById('part-min').value = item.min || 2;
+      tempPartPhoto = item.photo || '';
+
+      const prev = document.getElementById('preview-img');
+      if (tempPartPhoto) {
+        prev.src = tempPartPhoto;
+        prev.style.display = 'inline-block';
+      } else {
+        prev.style.display = 'none';
+      }
+
+      document.getElementById('form-heading').textContent = '✏️ እቃውን አስተካክል';
+      document.getElementById('cancel-edit-btn').style.display = 'block';
+      switchTab('add');
+    }
+
+    function deletePart(id) {
+      if (!confirm('ይህን እቃ ከክምችት ማጥፋት ትፈልጋለህ?')) return;
+      appData.items = appData.items.filter(x => x.id !== id);
+      saveData();
+      showToast('🗑️ እቃው ተሰርዟል');
+    }
+
+    function resetPartForm() {
+      document.getElementById('edit-item-id').value = '';
+      document.getElementById('part-name').value = '';
+      document.getElementById('part-car').value = '';
+      document.getElementById('part-buy').value = '';
+      document.getElementById('part-sell').value = '';
+      document.getElementById('part-qty').value = '';
+      document.getElementById('part-min').value = '2';
+      tempPartPhoto = '';
+      document.getElementById('preview-img').style.display = 'none';
+      document.getElementById('form-heading').textContent = '➕ አዲስ መለዋወጫ መዝግብ';
+      document.getElementById('cancel-edit-btn').style.display = 'none';
+    }
+
+    function setStockView(mode) {
+      stockViewMode = mode;
+      document.getElementById('btn-view-list').classList.toggle('active', mode === 'list');
+      document.getElementById('btn-view-grid').classList.toggle('active', mode === 'grid');
+      renderStock();
+    }
+
+    function renderStock() {
+      const q = (document.getElementById('stock-search').value || '').toLowerCase();
+      const filtered = appData.items.filter(it =>
+        it.name.toLowerCase().includes(q) ||
+        (it.car && it.car.toLowerCase().includes(q)) ||
+        (it.cat && it.cat.toLowerCase().includes(q))
+      );
+
+      const container = document.getElementById('stock-container');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">ምንም እቃ አልተገኘም። "➕ አዲስ ጨምር" የሚለውን ተጭነው ይመዝግቡ።</div>`;
+        return;
+      }
+
+      if (stockViewMode === 'grid') {
+        container.innerHTML = `<div class="photo-grid">${filtered.map(it => {
+          const img = it.photo || DEFAULT_IMG;
+          const badgeClass = it.qty === 0 ? 'badge-out' : (it.qty <= it.min ? 'badge-low' : 'badge-ok');
+          return `
+            <div class="grid-card">
+              <img src="${img}" onclick="openZoom('${img}', '${it.name.replace(/'/g, "\\'")}')" />
+              <div class="grid-card-body">
+                <div class="item-title">${it.name}</div>
+                <div class="item-meta">${it.car || it.cat} • <b>${it.sell} ETB</b></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+                  <span class="badge ${badgeClass}">ቀሪ: ${it.qty}</span>
+                  <button class="mini-btn" style="background:var(--success); color:white;" onclick="openSellModal('${it.id}')">ሽጥ</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}</div>`;
+      } else {
+        container.innerHTML = filtered.map(it => {
+          const img = it.photo || DEFAULT_IMG;
+          const badgeClass = it.qty === 0 ? 'badge-out' : (it.qty <= it.min ? 'badge-low' : 'badge-ok');
+          return `
+            <div class="item-card">
+              <img class="item-thumb" src="${img}" onclick="openZoom('${img}', '${it.name.replace(/'/g, "\\'")}')" />
+              <div class="item-info">
+                <div class="item-title">${it.name}</div>
+                <div class="item-meta">${it.car || 'Universal'} | ${it.cat}</div>
+                <div class="item-meta">መሸጫ: <b style="color:#60a5fa;">${it.sell} ETB</b> (መግዣ: ${it.buy})</div>
+                <span class="badge ${badgeClass}">ቀሪ ክምችት: ${it.qty}</span>
+              </div>
+              <div class="item-actions">
+                <button class="mini-btn" style="background:var(--success); color:white;" onclick="openSellModal('${it.id}')">💵 ሽጥ</button>
+                <button class="mini-btn" style="background:var(--surface-2); color:white;" onclick="editPart('${it.id}')">✏️ አርም</button>
+                <button class="mini-btn" style="background:rgba(239,68,68,0.25); color:#fca5a5;" onclick="deletePart('${it.id}')">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function refreshAll() {
+      const totalItems = appData.items.reduce((sum, i) => sum + i.qty, 0);
+      const stockVal = appData.items.reduce((sum, i) => sum + (i.buy * i.qty), 0);
+      const totalProfit = appData.sales.reduce((sum, s) => sum + s.profit, 0);
+      const lowItems = appData.items.filter(i => i.qty <= i.min);
+
+      document.getElementById('stat-total-items').textContent = totalItems;
+      document.getElementById('stat-stock-val').textContent = stockVal.toLocaleString();
+      document.getElementById('stat-profit').textContent = totalProfit.toLocaleString();
+      document.getElementById('stat-low').textContent = lowItems.length;
+
+      if (appData.lastBackup) {
+        document.getElementById('last-backup-label').textContent = 'Last Backup: ' + appData.lastBackup;
+      }
+
+      const homeLow = document.getElementById('home-low-list');
+      if (lowItems.length === 0) {
+        homeLow.innerHTML = `<div class="card" style="font-size:0.82rem; color:#34d399;">✅ All spare parts are well stocked!</div>`;
+      } else {
+        homeLow.innerHTML = lowItems.slice(0, 4).map(it => `
+          <div class="item-card" style="padding:10px;">
+            <div class="item-info">
+              <div class="item-title">${it.name}</div>
+              <div class="item-meta">${it.car || it.cat}</div>
+            </div>
+            <span class="badge badge-low">Left: ${it.qty}</span>
+          </div>
+        `).join('');
+      }
+
+      renderStock();
+      renderSales();
+    }
+
+    function openSellModal(id) {
+      const item = appData.items.find(x => x.id === id);
+      if (!item) return;
+      if (item.qty <= 0) {
+        showToast('⚠️ ይህ እቃ ክምችት ላይ አልቋል!');
+        return;
+      }
+      document.getElementById('sell-item-id').value = item.id;
+      document.getElementById('sell-item-name').textContent = `${item.name} (ቀሪ: ${item.qty})`;
+      document.getElementById('sell-qty').value = 1;
+      document.getElementById('sell-qty').max = item.qty;
+      document.getElementById('sell-price').value = item.sell;
+      document.getElementById('sell-modal').classList.add('open');
+    }
+
+    function confirmSale() {
+      const id = document.getElementById('sell-item-id').value;
+      const qty = parseInt(document.getElementById('sell-qty').value) || 0;
+      const sellPrice = parseFloat(document.getElementById('sell-price').value) || 0;
+
+      const idx = appData.items.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const item = appData.items[idx];
+
+      if (qty <= 0 || qty > item.qty) {
+        showToast('⚠️ ትክክለኛ የሽያጭ ብዛት ያስገቡ!');
+        return;
+      }
+
+      item.qty -= qty;
+      const revenue = sellPrice * qty;
+      const profit = (sellPrice - item.buy) * qty;
+
+      appData.sales.unshift({
+        id: 'sale_' + Date.now(),
+        name: item.name,
+        car: item.car,
+        qty,
+        sellPrice,
+        revenue,
+        profit,
+        date: new Date().toLocaleString()
+      });
+
+      closeModal('sell-modal');
+      saveData();
+      showToast(`✅ ተሸጧል! ትርፍ: ${profit} ETB`);
+    }
+
+    function renderSales() {
+      const totalRev = appData.sales.reduce((s, x) => s + x.revenue, 0);
+      const totalProf = appData.sales.reduce((s, x) => s + x.profit, 0);
+      document.getElementById('sales-total-rev').textContent = totalRev.toLocaleString() + ' ETB';
+      document.getElementById('sales-total-profit').textContent = totalProf.toLocaleString() + ' ETB';
+
+      const list = document.getElementById('sales-list');
+      if (appData.sales.length === 0) {
+        list.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">እስካሁን የተመዘገበ ሽያጭ የለም።</div>`;
+        return;
+      }
+
+      list.innerHTML = appData.sales.map(s => `
+        <div class="item-card">
+          <div class="item-info">
+            <div class="item-title">${s.name} (x${s.qty})</div>
+            <div class="item-meta">${s.date}</div>
+            <div class="item-meta">ጠቅላላ: <b>${s.revenue} ETB</b> | ትርፍ: <b style="color:#34d399;">+${s.profit} ETB</b></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function sendCloudBackup() {
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const fileName = `Tame_Spare_Parts_Backup_${dateStr}.json`;
+      const jsonStr = JSON.stringify(appData, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const file = new File([blob], fileName, { type: 'application/json' });
+
+      appData.lastBackup = dateStr;
+      saveData();
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: `Tame Spare Parts Backup (${dateStr})`,
+            text: `ሙሉ የታሜ ስፔር ፓርት መረጃ ባክአፕ (${appData.items.length} እቃዎች) - ${dateStr}`,
+            files: [file]
+          });
+          showToast('✅ ፋይሉ ወደ Gmail / Drive ተልኳል!');
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
+      triggerDownload(blob, fileName);
+      const summary = encodeURIComponent(
+        `Tame Spare Parts Backup (${dateStr})\n` +
+        `Total Items: ${appData.items.length}\n` +
+        `Total Sales Records: ${appData.sales.length}\n\n` +
+        `ማሳሰቢያ: አሁን የወረደውን "${fileName}" ፋይል Attach አድርገው ይላኩት።`
+      );
+      window.open(`mailto:?subject=Tame%20Spare%20Parts%20Backup%20${dateStr}&body=${summary}`, '_blank');
+      showToast('📥 ፋይሉ ወርዷል — በ Gmail Attach አድርገው ይላኩት!');
+    }
+
+    function downloadLocalBackup() {
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const fileName = `Tame_Spare_Parts_Backup_${dateStr}.json`;
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      triggerDownload(blob, fileName);
+      appData.lastBackup = dateStr;
+      saveData();
+      showToast('✅ Backup ፋይል ስልክህ ላይ ወርዷል!');
+    }
+
+    function triggerDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function restoreBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && Array.isArray(imported.items)) {
+            appData = { ...appData, ...imported };
+            setupPwaManifest();
+            saveData();
+            if (appData.profilePhoto) {
+              document.getElementById('lock-avatar').src = appData.profilePhoto;
+              document.getElementById('header-avatar').src = appData.profilePhoto;
+            }
+            showToast('✅ ሁሉም መረጃዎች እና ፎቶዎች ተመልሰዋል!');
+          } else {
+            showToast('⚠️ ትክክለኛ የ Backup ፋይል አይደለም!');
+          }
+        } catch (err) {
+          showToast('⚠️ ፋይሉን ማንበብ አልተቻለም!');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openZoom(src, title) {
+      document.getElementById('zoom-img').src = src;
+      document.getElementById('zoom-title').textContent = title || 'የእቃው ፎቶ';
+      document.getElementById('zoom-modal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function openAiModal() {
+      document.getElementById('ai-modal').classList.add('open');
+    }
+
+    function askFromHome() {
+      const val = document.getElementById('home-ai-input').value.trim();
+      if (!val) {
+        openAiModal();
+        return;
+      }
+      document.getElementById('home-ai-input').value = '';
+      openAiModal();
+      document.getElementById('ai-modal-input').value = val;
+      sendAiQuery();
+    }
+
+    function sendAiQuery() {
+      const input = document.getElementById('ai-modal-input');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+
+      const box = document.getElementById('ai-chat-box');
+      box.innerHTML += `<div class="ai-msg user">${q}</div>`;
+
+      const reply = generateSmartReply(q);
+      box.innerHTML += `<div class="ai-msg bot">${reply}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generateSmartReply(query) {
+      const q = query.toLowerCase();
+
+      if (q.includes('low') || q.includes('ያነሰ') || q.includes('ያለቀ') || q.includes('አለቀ')) {
+        const lows = appData.items.filter(i => i.qty <= i.min);
+        if (lows.length === 0) return '✅ በአሁኑ ሰዓት ያነሰ ወይም ያለቀ እቃ የለም፤ ሁሉም በበቂ ሁኔታ አሉ።';
+        return '⚠️ <b>ያነሱ/ያለቁ እቃዎች፦</b><br>' + lows.map(i => `• ${i.name} (${i.car || '-'}) — ቀሪ: <b>${i.qty}</b>`).join('<br>');
+      }
+
+      if (q.includes('profit') || q.includes('ትርፍ') || q.includes('ሽያጭ') || q.includes('sales')) {
+        const rev = appData.sales.reduce((s, x) => s + x.revenue, 0);
+        const prof = appData.sales.reduce((s, x) => s + x.profit, 0);
+        return `💵 እስካሁን <b>${appData.sales.length}</b> ሽያጮች ተመዝግበዋል።<br>• ጠቅላላ ሽያጭ: <b>${rev.toLocaleString()} ETB</b><br>• ጠቅላላ ትርፍ: <b style="color:#34d399;">${prof.toLocaleString()} ETB</b>`;
+      }
+
+      const matches = appData.items.filter(i =>
+        q.includes(i.name.toLowerCase()) ||
+        i.name.toLowerCase().includes(q) ||
+        (i.car && q.includes(i.car.toLowerCase()))
+      );
+      if (matches.length > 0) {
+        return '📦 <b>ከሱቅህ ክምችት የተገኙ፦</b><br>' + matches.map(m =>
+          `• <b>${m.name}</b> (${m.car || 'Universal'}) — ዋጋ: <b>${m.sell} ETB</b> | ቀሪ: <b>${m.qty}</b>`
+        ).join('<br>');
+      }
+
+      if (q.includes('vitz') || q.includes('ቪትዝ')) {
+        return '🚗 <b>ለ Toyota Vitz (1SZ / 2SZ / 1NZ)፦</b><br>• <b>የሞተር ዘይት:</b> 5W-30 ወይም 10W-30 — በግምት 3.2 እስከ 3.7 ሊትር ይወስዳል።<br>• <b>Oil Filter:</b> Toyota 90915-YZZE1 ይሆነዋል።';
+      }
+      if (q.includes('5w-30') || q.includes('10w-40') || q.includes('ዘይት') || q.includes('oil')) {
+        return '🛢️ <b>የዘይት ልዩነት፦</b><br>• <b>5W-30:</b> ቀጭን ዘይት ሲሆን ለአዳዲስ እና ንጹህ ሞተሮች (Vitz, Yaris, Corolla) ነዳጅ ለመቆጠብ ተመራጭ ነው።<br>• <b>10W-40 / 20W-50:</b> ወፈር ያለ ዘይት ሲሆን ብዙ ኪሎሜትር ለነዱ ወይም ሞተራቸው ትንሽ ለሰፋ መኪኖች ይመከራል።';
+      }
+      if (q.includes('corolla') || q.includes('dx') || q.includes('ኮሮላ')) {
+        return '🚗 <b>ለ Toyota Corolla / DX፦</b><br>• Oil Filter: 90915-YZZE1 (ለ 1NZ/2NZ) ወይም 90915-YZZD2 (ለትላልቅ ሞተሮች)።<br>• የሞተር ዘይት: 5W-30 ወይም 10W-40።';
+      }
+
+      return `🔍 በክምችትህ ውስጥ "${query}" የሚል እቃ አልተገኘም። አዲስ እቃ ከሆነ በ <b>➕ አዲስ ጨምር</b> ታብ ላይ መመዝገብ ትችላለህ!`;
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
